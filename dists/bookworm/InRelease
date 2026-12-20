@@ -1,0 +1,66 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Origin: samba-roms
+Label: samba-roms
+Suite: bookworm
+Codename: bookworm
+Date: Sun, 20 Dec 2026 12:55:39 UTC
+Architectures: amd64
+Components: samba-4.22 samba-4.23 samba-4.24 samba-4.25
+Description: Samba roms pour Debian 12 (bookworm), un composant par branche de Samba
+MD5Sum:
+ 553d2eef7c05f409cb1c2287c6624cba 44401 samba-4.22/binary-amd64/Packages
+ 2cf60469e2bbca883684a44756a4fb35 9504 samba-4.22/binary-amd64/Packages.gz
+ 342f18ce86125ee83ff726e147d86cad 182 samba-4.22/binary-amd64/Release
+ b91ac2d3421fe7abc758193ace753793 44110 samba-4.23/binary-amd64/Packages
+ 40b852a6d757997949e09042f635f7c0 9391 samba-4.23/binary-amd64/Packages.gz
+ d6c548cabe00a29cb850bf1a59b8822d 182 samba-4.23/binary-amd64/Release
+ ff51f22abff441abf092192f0c3e5c5f 44110 samba-4.24/binary-amd64/Packages
+ 3e804f623a8d934b8998c93d502a7164 9386 samba-4.24/binary-amd64/Packages.gz
+ 3aa59451f1a80deeb7dc9603e7911ef0 182 samba-4.24/binary-amd64/Release
+ 59618d67adec005aba027d8f2c34f6ba 43988 samba-4.25/binary-amd64/Packages
+ 17ee042a5bb222b70dcf1a1d802ed493 9383 samba-4.25/binary-amd64/Packages.gz
+ 441175fe135339a5ac2d5aa31ded8086 182 samba-4.25/binary-amd64/Release
+SHA1:
+ bae1e68c99cdb1c51d553d2caaf8b53af8790871 44401 samba-4.22/binary-amd64/Packages
+ a842e08cf7c7183485fabdb5c6dfb7fc1cab7bd0 9504 samba-4.22/binary-amd64/Packages.gz
+ fa17c4004c80594d0f3a835091d84af869fb14b0 182 samba-4.22/binary-amd64/Release
+ 4c1168598c93c0c4213e32cac55e9c52ed3fcbfd 44110 samba-4.23/binary-amd64/Packages
+ 0949cc930a7d6d0e302bdcc69e104310e110cdee 9391 samba-4.23/binary-amd64/Packages.gz
+ d438f827ff6d63c55019aeb180bee9985571768c 182 samba-4.23/binary-amd64/Release
+ 7e58f7cdd86d4901d2e351aae6809a61a6ab91d5 44110 samba-4.24/binary-amd64/Packages
+ b432133a6313d535ea80ce2336f5db7057ff362e 9386 samba-4.24/binary-amd64/Packages.gz
+ a4a28a2043baaa80624b307fbbe2aee4b2281a9b 182 samba-4.24/binary-amd64/Release
+ b518458371006f5d587a08018a3c6ce5a724a9d3 43988 samba-4.25/binary-amd64/Packages
+ 5ce88991dfc0fa2ae28818fb11a0af75a9371b60 9383 samba-4.25/binary-amd64/Packages.gz
+ 526ea916df5a3d062e332a9e3255aa9312be30c5 182 samba-4.25/binary-amd64/Release
+SHA256:
+ 099e2ed8c9c59d18bc175cff390ca33d725c3e5c57c8795d9afee374dc9204e3 44401 samba-4.22/binary-amd64/Packages
+ 62201b938aaded8c35ea9af2e3a12f12da5c2a79f3f365c37e30fba6ee713f4c 9504 samba-4.22/binary-amd64/Packages.gz
+ 11b3673ca60a4487a1e040e8415036bdb7cc8288b7f831abedc264a490a888ff 182 samba-4.22/binary-amd64/Release
+ 51c891bab3427add095c2f067000df4eadd238cda86265bff348cd419aba07b1 44110 samba-4.23/binary-amd64/Packages
+ eccfa900e6a164e9270b199a0840c135ee68d9c3b88944fa0ca760dbd8790a1e 9391 samba-4.23/binary-amd64/Packages.gz
+ 385998822165e53a824491cc9b12339eea396b8ad95393bce7ba6bfee1b8e458 182 samba-4.23/binary-amd64/Release
+ 074e31efa97793cb876582de2f96788ada72d89a90bd52ad0a8da22f9f7f676c 44110 samba-4.24/binary-amd64/Packages
+ 0910bc99a69686711065a43c8b9e10a04f71238e7b6ec5a7c49b0838bf0f248a 9386 samba-4.24/binary-amd64/Packages.gz
+ fcdb6eb20130ff3db7a6fb66c3a553259006c7f0f5bcf630fde1c3e49a5381b0 182 samba-4.24/binary-amd64/Release
+ a32f26f5d2b35b51dec898eb6f99d1fbc6785705028542e7474ef5137e8891f7 43988 samba-4.25/binary-amd64/Packages
+ 87878cf4e54787889aaadeec18f6424353c0aa6a83502f3986ee955f08a7ede6 9383 samba-4.25/binary-amd64/Packages.gz
+ e3a29ae6495461a4657c6b8fc856bd0c6836bf3f595a9a5e25d242a42e5c91c7 182 samba-4.25/binary-amd64/Release
+-----BEGIN PGP SIGNATURE-----
+
+iQIzBAEBCgAdFiEEUuDjJfFBci1reA5rWCz5eTV1lSgFAmsn0EsACgkQWCz5eTV1
+lSjjJw//Qvq6tl1aC+flg4whUOQgA/elwBaFfPL7V13JzjD/EqyDCCxB8biRb1EZ
+P5UStq9959emJU4czqXIJz6xoDjvk1BefyBefj8VQzj4tzw60SdZ173zX7hiwcJy
+yqV++8h2invptxSmUe3dSepFbkEWTSD5g8nFzK/vq7WHNoZeBbqUR9ZN1n7cDhSr
+tBQJyUA5wD7CMsykHrKjpFHrlK1t3PqSmAhTAQL5VfLK6+C/GyodUYkrRKVgeQpm
+qICARDX7DoJhPDAgAabk6wWBYIKGoQSMSIjfxlqUCWcmRDkw5ZBse49lHqi9YmF/
+xO0rlRQCgYyet7oUGNd2mO/aCFGgxvN6CJp3OBbxKkjBWdealIbuZJ0hee0XpOEF
+d4T1cpwrj8BtKq1xZfhfwaQMcaUFc97PrJCbhOkHBgArii4xLOPoXRBX/hEzfwYP
++PGtqARdQvdNxiuC7+5vyuJAoqJL3iK/yuA8kfpqKRTbC8EQxHnaiYaJIYjQwCUf
+hIjsnqwMfK4H/qKt4QtIEOL/RtL+EE9bk8ThwM+PlGO6WDNOVDxfohMdazzGZWGC
+A3dDgQPMQ+d1qU7v5dXK5T+Mpy5Wf7SjSccY/qFnMZ/h3lc5AMg6j6sZ6MtrF/Yr
+odhwouR3rr54Uor5Qdon7xsW+dQFvLDvs6PxL1JbVBjnIvtxgEk=
+=5xbP
+-----END PGP SIGNATURE-----
