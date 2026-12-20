@@ -64,6 +64,9 @@ Elle est générée par [`scripts/page.sh`](scripts/page.sh) à partir de [`apt/
    - elle reprend le répertoire `debian/` du donneur et y ajoute les patches de [`patches/`](patches/) dans l'ordre de [`patches/series.roms`](patches/series.roms) ;
    - si un **patch Debian** est déjà intégré dans la version upstream, elle le retire et le signale. Quand la correction upstream a une autre forme, le patch ne s'applique plus : il faut alors le déclarer dans [`patches/debian-retires.conf`](patches/debian-retires.conf), comme `libads-fix-get_kdc_ip_string.patch` pour la 4.22.4 ;
    - si un **patch roms** ne s'applique plus, la compilation s'arrête : il faut mettre ce patch à jour dans `patches/` ;
+   - si le **donneur est plus ancien** que la version compilée, elle l'adapte et le note dans le changelog du paquet :
+     - versions de talloc, tevent, tdb et ldb reprises de Samba dans `debian/rules` (ex. talloc 2.6.0 dans les versions de sécurité 4.23.15, 4.24.11 et 4.25.4) ;
+     - `memset_explicit()` remplacé par `explicit_bzero()` quand le donneur ne le fait que pour `memset_s()` (donneurs 4.23), sinon libtalloc ne se lie pas ;
    - elle met le suffixe `roms` dans `VERSION`, puis lance `dpkg-buildpackage -b` avec les profils de `targets.conf` (tests Samba désactivés : `nocheck`).
 2. **Test** ([`scripts/smoke-test.sh`](scripts/smoke-test.sh)), dans un conteneur neuf de la même distribution :
    - installation depuis un dépôt local épinglé ;

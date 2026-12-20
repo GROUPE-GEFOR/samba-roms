@@ -162,6 +162,42 @@ while p=$(quilt next 2>/dev/null); do
 done
 quilt applied | sed 's/^/  appliqué : /'
 
+# --- donneur plus ancien que la version compilée : adaptations automatiques, notées dans le changelog
+ADAPTATIONS=()
+
+# Versions de talloc, tevent, tdb et ldb : debian/rules les fixe à celles du donneur, alors qu'une version de
+# Samba peut en changer (ex. talloc 2.4.4 → 2.6.0 dans Samba 4.24.11, correctif de sécurité). Sans mise à jour,
+# les paquets gardent l'ancienne version et python3-talloc perd son marqueur PYTALLOC_UTIL.CPYTHON_…_<version>
+# (symbole disparu, refusé par dpkg-gensymbols). debian/rules le contrôle dans sa cible clean
+# (check-subpkg-ver), que dpkg-buildpackage -nc ne lance pas.
+for lib in talloc tevent tdb ldb; do
+  var=VERSION; [ "$lib" = ldb ] && var=LDB_VERSION
+  up=$(grep "^$var" "lib/$lib/wscript" | cut -d\' -f2)
+  deb=$(sed -n "s/^$lib-upstream-version := *//p" debian/rules)
+  [ -n "$up" ] && [ -n "$deb" ] || die "version de $lib introuvable dans lib/$lib/wscript ou debian/rules"
+  [ "$up" = "$deb" ] && continue
+  echo "::notice::$lib $up dans Samba $VERSION (donneur : $deb) : version mise à jour dans debian/rules"
+  sed -i "s/^\($lib-upstream-version := *\).*/\1$up/" debian/rules
+  ADAPTATIONS+=("$lib $deb → $up")
+done
+
+# Le patch Debian use-explicit_bzero-to-zero-memory.diff des donneurs 4.23 ne remplace que memset_s() par
+# explicit_bzero(). Depuis le correctif talloc de Samba 4.23.15, talloc appelle memset_explicit(), renvoyé vers
+# rep_memset_explicit() de libreplace, avec laquelle libtalloc n'est pas liée (undefined reference).
+# On applique la forme des donneurs 4.24 et suivants : memset_explicit() → explicit_bzero().
+if grep -qx '#define memset_explicit rep_memset_explicit' lib/replace/replace.h \
+   && grep -q 'explicit_bzero' lib/replace/replace.h; then
+  P=roms-auto-memset_explicit-explicit_bzero.patch
+  quilt new "$P" > /dev/null
+  quilt add lib/replace/replace.h > /dev/null
+  sed -i 's|^#define memset_explicit rep_memset_explicit$|#include <assert.h>\n#define memset_explicit(ptr, ch, len) \\\n  do { static_assert((ch)==0, "memset is called with ch!=0"); \\\n       explicit_bzero((ptr), (len)); } while (0)|' \
+    lib/replace/replace.h
+  quilt refresh > /dev/null
+  echo "::notice::memset_explicit() remplacé par explicit_bzero() ($P), comme dans les donneurs 4.24 et suivants"
+  cat "debian/patches/$P"
+  ADAPTATIONS+=("memset_explicit() par explicit_bzero()")
+fi
+
 # Fichiers à ne pas empaqueter pour cette branche et cette distribution (patches/debian-not-installed.conf)
 while read -r b d f raison; do
   [ "$BRANCH" = "$b" ] && [ "$DIST" = "$d" ] || continue
@@ -180,6 +216,7 @@ dch --preserve --newversion "$DEB_VERSION" --distribution "$DIST" --force-distri
   "Samba $VERSION, packaging Debian $DONOR, patches roms (révision $REV)."
 dch --append "Patches roms : $(echo $ROMS_PATCHES | sed 's/ /, /g')."
 [ -n "$PROFILES" ] && dch --append "Profils de compilation : $PROFILES."
+[ ${#ADAPTATIONS[@]} -gt 0 ] && dch --append "Adaptations au donneur : $(IFS=,; echo "${ADAPTATIONS[*]}" | sed 's/,/, /g')."
 
 # --- dépendances de compilation
 log "Installation des dépendances de compilation"
