@@ -45,6 +45,40 @@ run_state() {
 run_url() {
   echo "$RUNS" | jq -r --arg p "Samba $1-roms-" '[.[] | select(.displayTitle | startswith($p))] | first | .url // ""'
 }
+run_id() {
+  echo "$RUNS" | jq -r --arg p "Samba $1-roms-" '[.[] | select(.displayTitle | startswith($p))] | first | .databaseId // ""'
+}
+
+# Erreurs principales d'une exécution en échec, par tâche, pour le ticket : messages ::error:: des scripts,
+# erreurs du compilateur, de l'éditeur de liens et de dpkg (symboles manquants…). 15 lignes au plus par tâche.
+run_errors() {   # $1 = identifiant de l'exécution
+  [ -n "$1" ] || return 0
+  gh run view "$1" -R "$REPO" --log-failed 2>/dev/null \
+  | sed -E 's/^([^\t]*)\t[^\t]*\t[0-9TZ:.-]+ ?/\1\t/; s/\r$//' \
+  | awk -F'\t' '
+      { job = $1; line = substr($0, length(job) + 2); sub(/^##\[error\]/, "", line) }
+      # bruit habituel : avertissements de pidl, 404 de deb.debian.org avant le repli sur snapshot.debian.org
+      line ~ /Unable to determine origin of type|skip client functions|^curl: \(22\)|Process completed with exit code|^[0-9:]+ runner \[/ { next }
+      line ~ /::error::|error:|undefined reference|MISSING:|ne s.applique/ {
+        if (!(job in n)) { name[++jobs] = job; n[job] = 0 }
+        if (seen[job "\t" line]++ || n[job] >= 15) next
+        n[job]++
+        out[job] = out[job] substr(line, 1, 300) "\n"
+      }
+      END { for (i = 1; i <= jobs; i++) printf "# %s\n%s\n", name[i], out[name[i]] }' \
+  | head -c 30000
+}
+
+# corps du ticket d'échec d'une compilation
+failure_body() {   # $1 version, $2 branche, $3 URL, $4 identifiant de l'exécution
+  local errors fence='```'
+  errors=$(run_errors "$4")
+  printf '%s\n' "${MENTION:+$MENTION }La compilation automatique de Samba **$1** (branche $2) a échoué : $3"
+  if [ -n "$errors" ]; then
+    printf '\nErreurs relevées dans le journal :\n\n%stext\n%s\n%s\n' "$fence" "$errors" "$fence"
+  fi
+  printf '\n%s\n' "Corriger (patch roms, targets.conf, patches/debian-retires.conf, scripts/build.sh…) puis relancer l'action **Compilation Samba roms** à la main. Fermer ce ticket une fois la version publiée."
+}
 
 # ticket d'information (créé une seule fois, tant qu'il est ouvert)
 ensure_issue() {   # $1 titre, $2 corps
@@ -68,10 +102,7 @@ for b in $FOLLOWED; do
     en_cours) echo "$b : $v en cours de compilation" ;;
     failure)
       echo "$b : $v en échec"
-      ensure_issue "Échec de compilation de Samba $v" \
-"${MENTION:+$MENTION }La compilation automatique de Samba **$v** (branche $b) a échoué : $(run_url "$v")
-
-Corriger (patch roms, targets.conf, patches/debian-retires.conf…) puis relancer l'action **Compilation Samba roms** à la main. Fermer ce ticket une fois la version publiée." ;;
+      ensure_issue "Échec de compilation de Samba $v" "$(failure_body "$v" "$b" "$(run_url "$v")" "$(run_id "$v")")" ;;
     *) echo "$b : nouvelle version $v (dernière compilation : $st)"; TODO+=("$v true") ;;
   esac
 done
@@ -115,15 +146,14 @@ for item in "${TODO[@]}"; do
   echo "::endgroup::"
 
   if [ "$publish" = true ]; then
-    [ "$concl" = success ] || ensure_issue "Échec de compilation de Samba $v" \
-"${MENTION:+$MENTION }La compilation automatique de Samba **$v** (branche $b) a échoué : $url
-
-Corriger (patch roms, targets.conf, patches/debian-retires.conf…) puis relancer l'action **Compilation Samba roms** à la main. Fermer ce ticket une fois la version publiée."
+    [ "$concl" = success ] || ensure_issue "Échec de compilation de Samba $v" "$(failure_body "$v" "$b" "$url" "$id")"
   else
     if [ "$concl" = success ]; then
       result="✅ La compilation d'essai et les tests **ont réussi** pour Debian 12 et 13 avec la configuration de la branche $MAX_FOLLOWED : $url"
     else
       result="❌ La compilation d'essai avec la configuration de la branche $MAX_FOLLOWED **a échoué** : $url"
+      errors=$(run_errors "$id")
+      [ -z "$errors" ] || result+=$'\n\nErreurs relevées dans le journal :\n\n```text\n'"$errors"$'\n```'
     fi
     ensure_issue "Nouvelle branche Samba $b ($v)" \
 "${MENTION:+$MENTION }Samba **$b** est sortie (version $v). Elle n'est pas encore suivie par samba-roms.

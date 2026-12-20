@@ -35,7 +35,7 @@ L'action **Veille des versions de Samba** ([`veille.yml`](.github/workflows/veil
 - **Nouvelle branche** (4.26 ou plus) :
   - compilation d'essai **sans publication**, avec la configuration (packaging Debian, profils) de la branche suivie la plus récente ;
   - puis un ticket « Nouvelle branche Samba 4.26 (4.26.x) » donne le résultat et les étapes pour suivre cette branche.
-- **Échec d'une compilation automatique** : un ticket « Échec de compilation de Samba x.y.z » est créé, une seule fois tant qu'il reste ouvert. La veille ne relance pas une version en échec : il faut la corriger, puis relancer la compilation à la main.
+- **Échec d'une compilation automatique** : un ticket « Échec de compilation de Samba x.y.z » est créé, une seule fois tant qu'il reste ouvert. Il reprend les erreurs relevées dans le journal de chaque tâche en échec (messages des scripts, compilateur, éditeur de liens, symboles manquants). La veille ne relance pas une version en échec : il faut la corriger, puis relancer la compilation à la main.
 
 Les tickets mentionnent le compte indiqué dans la variable de dépôt `VEILLE_MENTION` (Settings → Secrets and variables → Actions → Variables). GitHub envoie donc un **e-mail** à ce compte.
 
